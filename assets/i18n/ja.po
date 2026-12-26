@@ -4418,3 +4418,96 @@ msgstr ""
 
 #~ msgid "min"
 #~ msgstr "分"
+
+#: src/ui/soloist.rs
+msgid "Cache size unavailable"
+msgstr "キャッシュサイズを取得できません"
+
+#: src/ui/soloist.rs
+msgid "This month"
+msgstr "今月"
+
+#: src/ui/soloist.rs
+msgid "Last 7 days"
+msgstr "過去7日間"
+
+#: src/ui/soloist.rs
+msgid "This session"
+msgstr "今回のセッション"
+
+#: src/ui/soloist.rs
+msgid "Unlimited"
+msgstr "無制限"
+
+#: src/ui/soloist.rs
+msgid "Could not read local statistics."
+msgstr "ローカルの統計を読み込めませんでした。"
+
+#: src/ui/soloist.rs
+msgid "Minimum 100 MB"
+msgstr "最小 100 MB"
+
+#: src/app.rs
+#, rust-format
+msgid "Freed {size} from the Soloist cache."
+msgstr "Soloist のキャッシュを {size} 解放しました。"
+
+#: src/ui/soloist.rs
+msgid "Custom (MB)"
+msgstr "カスタム (MB)"
+
+#: src/ui/soloist.rs
+msgid "Reset all usage estimates for this account?"
+msgstr "このアカウントの推定使用量をすべてリセットしますか？"
+
+#: src/ui/soloist.rs
+msgid "Apply"
+msgstr "適用"
+
+#: src/ui/soloist.rs
+msgid "Clearing cache…"
+msgstr "キャッシュを削除中…"
+
+#: src/ui/soloist.rs
+msgid "Clear cache"
+msgstr "キャッシュを削除"
+
+#: src/ui/soloist.rs
+msgid "Confirm"
+msgstr "確認"
+
+#: src/ui/soloist.rs
+msgid "Clear this account's audio cache and restart Soloist?"
+msgstr "このアカウントの音声キャッシュを削除して Soloist を再起動しますか？"
+
+#: src/ui/soloist.rs
+msgid "Reset statistics"
+msgstr "統計をリセット"
+
+#: src/ui/soloist.rs
+msgid "Cached audio"
+msgstr "キャッシュ済みの音声"
+
+#: src/ui/soloist.rs
+msgid "Total"
+msgstr "合計"
+
+#: src/app.rs
+msgid "Could not clear Soloist audio. Check folder access and try again."
+msgstr "Soloist の音声を削除できませんでした。フォルダーのアクセス権を確認して再試行してください。"
+
+#: src/ui/soloist.rs
+msgid "Today"
+msgstr "今日"
+
+#: src/ui/soloist.rs
+msgid "Based on bitrate and listening time, including cached playback. Actual network traffic and savings are unknown."
+msgstr "キャッシュからの再生を含む再生時間とビットレートに基づく推定値です。実際の通信量と節約量は不明です。"
+
+#: src/ui/soloist.rs
+msgid "Soloist cache limit"
+msgstr "Soloist のキャッシュ上限"
+
+#: src/ui/soloist.rs
+msgid "Estimated data usage"
+msgstr "推定データ使用量"

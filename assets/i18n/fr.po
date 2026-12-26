@@ -4483,3 +4483,96 @@ msgstr ""
 
 #~ msgid "min"
 #~ msgstr "min"
+
+#: src/ui/soloist.rs
+msgid "Cache size unavailable"
+msgstr "Taille du cache indisponible"
+
+#: src/ui/soloist.rs
+msgid "This month"
+msgstr "Ce mois-ci"
+
+#: src/ui/soloist.rs
+msgid "Last 7 days"
+msgstr "7 derniers jours"
+
+#: src/ui/soloist.rs
+msgid "This session"
+msgstr "Cette session"
+
+#: src/ui/soloist.rs
+msgid "Unlimited"
+msgstr "Illimité"
+
+#: src/ui/soloist.rs
+msgid "Could not read local statistics."
+msgstr "Impossible de lire les statistiques locales."
+
+#: src/ui/soloist.rs
+msgid "Minimum 100 MB"
+msgstr "100 Mo minimum"
+
+#: src/app.rs
+#, rust-format
+msgid "Freed {size} from the Soloist cache."
+msgstr "{size} libérés dans le cache de Soloist."
+
+#: src/ui/soloist.rs
+msgid "Custom (MB)"
+msgstr "Personnalisé (Mo)"
+
+#: src/ui/soloist.rs
+msgid "Reset all usage estimates for this account?"
+msgstr "Réinitialiser toutes les estimations de consommation de ce compte ?"
+
+#: src/ui/soloist.rs
+msgid "Apply"
+msgstr "Appliquer"
+
+#: src/ui/soloist.rs
+msgid "Clearing cache…"
+msgstr "Vidage du cache…"
+
+#: src/ui/soloist.rs
+msgid "Clear cache"
+msgstr "Vider le cache"
+
+#: src/ui/soloist.rs
+msgid "Confirm"
+msgstr "Confirmer"
+
+#: src/ui/soloist.rs
+msgid "Clear this account's audio cache and restart Soloist?"
+msgstr "Vider le cache audio de ce compte et redémarrer Soloist ?"
+
+#: src/ui/soloist.rs
+msgid "Reset statistics"
+msgstr "Réinitialiser les statistiques"
+
+#: src/ui/soloist.rs
+msgid "Cached audio"
+msgstr "Audio en cache"
+
+#: src/ui/soloist.rs
+msgid "Total"
+msgstr "Total"
+
+#: src/app.rs
+msgid "Could not clear Soloist audio. Check folder access and try again."
+msgstr "Impossible de vider le cache audio de Soloist. Vérifiez les droits d’accès au dossier et réessayez."
+
+#: src/ui/soloist.rs
+msgid "Today"
+msgstr "Aujourd’hui"
+
+#: src/ui/soloist.rs
+msgid "Based on bitrate and listening time, including cached playback. Actual network traffic and savings are unknown."
+msgstr "Estimation basée sur le débit et la durée d’écoute, y compris la lecture depuis le cache. Le trafic réel et les économies sont inconnus."
+
+#: src/ui/soloist.rs
+msgid "Soloist cache limit"
+msgstr "Limite du cache de Soloist"
+
+#: src/ui/soloist.rs
+msgid "Estimated data usage"
+msgstr "Consommation de données estimée"

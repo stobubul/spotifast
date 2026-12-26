@@ -4476,3 +4476,96 @@ msgstr ""
 
 #~ msgid "min"
 #~ msgstr "хв"
+
+#: src/ui/soloist.rs
+msgid "Cache size unavailable"
+msgstr "Розмір кешу недоступний"
+
+#: src/ui/soloist.rs
+msgid "This month"
+msgstr "Цього місяця"
+
+#: src/ui/soloist.rs
+msgid "Last 7 days"
+msgstr "Останні 7 днів"
+
+#: src/ui/soloist.rs
+msgid "This session"
+msgstr "Поточний сеанс"
+
+#: src/ui/soloist.rs
+msgid "Unlimited"
+msgstr "Без обмежень"
+
+#: src/ui/soloist.rs
+msgid "Could not read local statistics."
+msgstr "Не вдалося прочитати локальну статистику."
+
+#: src/ui/soloist.rs
+msgid "Minimum 100 MB"
+msgstr "Щонайменше 100 МБ"
+
+#: src/app.rs
+#, rust-format
+msgid "Freed {size} from the Soloist cache."
+msgstr "У кеші Soloist звільнено {size}."
+
+#: src/ui/soloist.rs
+msgid "Custom (MB)"
+msgstr "Власний розмір (МБ)"
+
+#: src/ui/soloist.rs
+msgid "Reset all usage estimates for this account?"
+msgstr "Скинути всі оцінки використання даних для цього облікового запису?"
+
+#: src/ui/soloist.rs
+msgid "Apply"
+msgstr "Застосувати"
+
+#: src/ui/soloist.rs
+msgid "Clearing cache…"
+msgstr "Очищення кешу…"
+
+#: src/ui/soloist.rs
+msgid "Clear cache"
+msgstr "Очистити кеш"
+
+#: src/ui/soloist.rs
+msgid "Confirm"
+msgstr "Підтвердити"
+
+#: src/ui/soloist.rs
+msgid "Clear this account's audio cache and restart Soloist?"
+msgstr "Очистити кеш аудіо цього облікового запису й перезапустити Soloist?"
+
+#: src/ui/soloist.rs
+msgid "Reset statistics"
+msgstr "Скинути статистику"
+
+#: src/ui/soloist.rs
+msgid "Cached audio"
+msgstr "Аудіо в кеші"
+
+#: src/ui/soloist.rs
+msgid "Total"
+msgstr "Усього"
+
+#: src/app.rs
+msgid "Could not clear Soloist audio. Check folder access and try again."
+msgstr "Не вдалося очистити кеш аудіо Soloist. Перевірте доступ до папки й повторіть спробу."
+
+#: src/ui/soloist.rs
+msgid "Today"
+msgstr "Сьогодні"
+
+#: src/ui/soloist.rs
+msgid "Based on bitrate and listening time, including cached playback. Actual network traffic and savings are unknown."
+msgstr "Оцінка за бітрейтом і часом прослуховування, включно з відтворенням із кешу. Фактичний трафік і економія невідомі."
+
+#: src/ui/soloist.rs
+msgid "Soloist cache limit"
+msgstr "Ліміт кешу Soloist"
+
+#: src/ui/soloist.rs
+msgid "Estimated data usage"
+msgstr "Оцінка використання даних"

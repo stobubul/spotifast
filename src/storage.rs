@@ -25,24 +25,51 @@ impl From<io::Result<u64>> for Size {
 
 /// One scan at a time. Invalidation discards an in-flight answer before
 /// starting another, so a pre-clear measurement cannot restore old sizes.
-#[derive(Default)]
-pub(crate) struct Usage {
-    pub sizes: [Size; 3],
-    pending: Option<Receiver<[Size; 3]>>,
+pub(crate) struct Usage<const N: usize = 3> {
+    pub sizes: [Size; N],
+    pending: Option<Receiver<[Size; N]>>,
     checked: Option<Instant>,
     invalidated: bool,
 }
 
+impl<const N: usize> Default for Usage<N> {
+    fn default() -> Self {
+        Self {
+            sizes: [Size::Checking; N],
+            pending: None,
+            checked: None,
+            invalidated: false,
+        }
+    }
+}
+
 impl Usage {
+    pub fn update(&mut self, dirs: &AppDirs, ctx: &egui::Context) {
+        self.scan(dirs, ctx, |dirs| {
+            [
+                // Clear artwork removes only files directly in this folder.
+                measure(&dirs.art_cache_dir(), false).into(),
+                measure(&dirs.audio_cache_dir(), true).into(),
+                measure(&dirs.history_file(), false).into(),
+            ]
+        });
+    }
+}
+
+impl<const N: usize> Usage<N> {
     pub fn invalidate(&mut self) {
-        self.sizes = [Size::Checking; 3];
+        self.sizes = [Size::Checking; N];
         self.checked = None;
         self.invalidated = true;
     }
 
-    /// Called only when Settings draws its Storage section. Disk traversal
-    /// never happens here, and closing Settings schedules no further scans.
-    pub fn update(&mut self, dirs: &AppDirs, ctx: &egui::Context) {
+    /// Called only while Settings shows the relevant section.
+    pub fn scan(
+        &mut self,
+        dirs: &AppDirs,
+        ctx: &egui::Context,
+        measure: impl FnOnce(&AppDirs) -> [Size; N] + Send + 'static,
+    ) {
         if let Some(pending) = &self.pending {
             match pending.try_recv() {
                 Ok(sizes) => {
@@ -55,7 +82,7 @@ impl Usage {
                 Err(TryRecvError::Disconnected) => {
                     self.pending = None;
                     if !self.invalidated {
-                        self.sizes = [Size::Unavailable; 3];
+                        self.sizes = [Size::Unavailable; N];
                         self.checked = Some(Instant::now());
                     }
                 }
@@ -74,19 +101,14 @@ impl Usage {
             match std::thread::Builder::new()
                 .name("storage-usage".into())
                 .spawn(move || {
-                    let sizes = [
-                        // Clear artwork removes only files directly in this folder.
-                        measure(&dirs.art_cache_dir(), false).into(),
-                        measure(&dirs.audio_cache_dir(), true).into(),
-                        measure(&dirs.history_file(), false).into(),
-                    ];
+                    let sizes = measure(&dirs);
                     let _ = send.send(sizes);
                     ctx.request_repaint();
                 }) {
                 Ok(_) => self.pending = Some(receive),
                 Err(error) => {
                     log::warn!("could not start storage measurement: {error}");
-                    self.sizes = [Size::Unavailable; 3];
+                    self.sizes = [Size::Unavailable; N];
                     self.checked = Some(Instant::now());
                 }
             }

@@ -4377,3 +4377,96 @@ msgstr ""
 "Spotifast cần trình điều khiển đồ họa hỗ trợ OpenGL 2.0 trở lên, nhưng máy "
 "tính hoặc máy ảo này không có. Hãy cài đặt trình điều khiển đồ họa hoặc bật "
 "tăng tốc GPU cho máy ảo. Mở {url} để đọc thêm?"
+
+#: src/ui/soloist.rs
+msgid "Cache size unavailable"
+msgstr "Không đọc được dung lượng bộ nhớ đệm"
+
+#: src/ui/soloist.rs
+msgid "This month"
+msgstr "Tháng này"
+
+#: src/ui/soloist.rs
+msgid "Last 7 days"
+msgstr "7 ngày qua"
+
+#: src/ui/soloist.rs
+msgid "This session"
+msgstr "Phiên này"
+
+#: src/ui/soloist.rs
+msgid "Unlimited"
+msgstr "Không giới hạn"
+
+#: src/ui/soloist.rs
+msgid "Could not read local statistics."
+msgstr "Không đọc được thống kê cục bộ."
+
+#: src/ui/soloist.rs
+msgid "Minimum 100 MB"
+msgstr "Tối thiểu 100 MB"
+
+#: src/app.rs
+#, rust-format
+msgid "Freed {size} from the Soloist cache."
+msgstr "Đã giải phóng {size} từ bộ nhớ đệm Soloist."
+
+#: src/ui/soloist.rs
+msgid "Custom (MB)"
+msgstr "Tùy chỉnh (MB)"
+
+#: src/ui/soloist.rs
+msgid "Reset all usage estimates for this account?"
+msgstr "Đặt lại toàn bộ ước tính sử dụng của tài khoản này?"
+
+#: src/ui/soloist.rs
+msgid "Apply"
+msgstr "Áp dụng"
+
+#: src/ui/soloist.rs
+msgid "Clearing cache…"
+msgstr "Đang xóa bộ nhớ đệm…"
+
+#: src/ui/soloist.rs
+msgid "Clear cache"
+msgstr "Xóa bộ nhớ đệm"
+
+#: src/ui/soloist.rs
+msgid "Confirm"
+msgstr "Xác nhận"
+
+#: src/ui/soloist.rs
+msgid "Clear this account's audio cache and restart Soloist?"
+msgstr "Xóa bộ nhớ đệm âm thanh của tài khoản này và khởi động lại Soloist?"
+
+#: src/ui/soloist.rs
+msgid "Reset statistics"
+msgstr "Đặt lại thống kê"
+
+#: src/ui/soloist.rs
+msgid "Cached audio"
+msgstr "Âm thanh đã lưu vào bộ nhớ đệm"
+
+#: src/ui/soloist.rs
+msgid "Total"
+msgstr "Tổng"
+
+#: src/app.rs
+msgid "Could not clear Soloist audio. Check folder access and try again."
+msgstr "Không xóa được âm thanh của Soloist. Kiểm tra quyền truy cập thư mục rồi thử lại."
+
+#: src/ui/soloist.rs
+msgid "Today"
+msgstr "Hôm nay"
+
+#: src/ui/soloist.rs
+msgid "Based on bitrate and listening time, including cached playback. Actual network traffic and savings are unknown."
+msgstr "Ước tính theo tốc độ bit và thời gian nghe, kể cả khi phát từ bộ nhớ đệm. Không rõ lưu lượng mạng thực tế và lượng dữ liệu tiết kiệm được."
+
+#: src/ui/soloist.rs
+msgid "Soloist cache limit"
+msgstr "Giới hạn bộ nhớ đệm Soloist"
+
+#: src/ui/soloist.rs
+msgid "Estimated data usage"
+msgstr "Mức sử dụng dữ liệu ước tính"

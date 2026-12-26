@@ -1,6 +1,7 @@
 //! Optional, user-installed Spotify Soloist. Spotifast owns only the child it
 //! started, and keeps its files and credentials separate from librespot.
 mod audio;
+pub(crate) mod cache;
 pub mod install;
 mod owned;
 #[cfg(target_os = "linux")]
@@ -8,6 +9,7 @@ mod priority;
 mod protocol;
 pub mod quality;
 mod redact;
+pub(crate) mod usage;
 mod volume;
 use crate::{
     credentials::{Grant, Lease},
@@ -222,11 +224,15 @@ impl Drop for Handle {
     }
 }
 
+fn account_key(account: &str) -> String {
+    format!("{:x}", Sha256::digest(account.as_bytes()))
+}
+
 pub(crate) fn account_dir(dirs: &AppDirs, account: &str) -> PathBuf {
     dirs.state
         .join("soloist")
         .join("accounts")
-        .join(format!("{:x}", Sha256::digest(account.as_bytes())))
+        .join(account_key(account))
 }
 pub async fn forget(dirs: &AppDirs) -> Result<()> {
     let path = dirs.state.join("soloist").join("accounts");
@@ -630,7 +636,7 @@ async fn process(player: Player<'_>, mut stopped: watch::Receiver<bool>) -> Resu
             "--ws",
             "127.0.0.1:0",
             "--cache-size",
-            "512",
+            &cache::limit(prefs.cache_mb).to_string(),
             "--verbose",
         ])
         .arg("--data-dir")

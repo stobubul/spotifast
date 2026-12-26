@@ -865,6 +865,7 @@ pub enum Command {
     RestartEngine(EngineConfig),
     /// Remove cached audio on the disk worker, keeping the active cache's accounting.
     ClearAudioCache,
+    ClearSoloistCache(String),
     /// The disk worker finished clearing cached audio.
     AudioCacheClearFinished(Result<crate::storage::AudioCleared, crate::storage::ClearAudioError>),
     /// Rebuild the HTTP client. Restart local playback only when its HTTP
@@ -1102,6 +1103,7 @@ pub struct LyricsRequest {
 
 pub enum Event {
     Soloist(crate::soloist::Update),
+    SoloistCacheCleared(String, Option<u64>),
     AudioCacheCleared(Result<crate::storage::AudioCleared, crate::storage::ClearAudioError>),
     /// The folder picked in the local files dialog; `None` when cancelled.
     LocalFilesFolderChosen(Option<std::path::PathBuf>),
@@ -2558,26 +2560,12 @@ impl Worker {
                         self.soloist_session_key = Some(value.trim().to_owned());
                     }
                     if enabled && let Some(account) = self.api.account() {
-                        let commands = self.commands.clone();
-                        let generation = self.soloist_generation;
-                        let notify = Arc::new(move |update| {
-                            let _ = commands.send(Command::SoloistUpdate { generation, update });
-                        });
-                        self.soloist_prefs = prefs;
-                        self.soloist =
-                            Some(crate::soloist::Handle::start(crate::soloist::Config {
-                                dirs: self.dirs.clone(),
-                                account: account.as_str().to_owned(),
-                                key,
-                                session_key: self.soloist_session_key.clone(),
-                                lease: self.credentials.lease(CredentialSlot::Soloist),
-                                http: self.http.clone(),
-                                notify,
-                                audio_config: self.engine_config.clone(),
-                                output_volume: self.soloist_output_volume.clone(),
-                                prefs,
-                            }));
+                        self.start_soloist(account.as_str().to_owned(), key, prefs);
                     }
+                }
+                Command::ClearSoloistCache(account) => {
+                    let result = self.clear_soloist_cache(&account).await;
+                    self.emit(Event::SoloistCacheCleared(account, result));
                 }
                 Command::SoloistDevice(device) => {
                     if let Some(soloist) = &self.soloist {
@@ -3355,6 +3343,67 @@ impl Worker {
         self.stop_soloist().await;
         drop(cache_writes);
         let _ = cache_writer.await;
+    }
+
+    fn start_soloist(
+        &mut self,
+        account: String,
+        key: Option<String>,
+        prefs: crate::soloist::quality::Prefs,
+    ) {
+        let commands = self.commands.clone();
+        let generation = self.soloist_generation;
+        let notify = Arc::new(move |update| {
+            let _ = commands.send(Command::SoloistUpdate { generation, update });
+        });
+        self.soloist_prefs = prefs;
+        self.soloist = Some(crate::soloist::Handle::start(crate::soloist::Config {
+            dirs: self.dirs.clone(),
+            account,
+            key,
+            session_key: self.soloist_session_key.clone(),
+            lease: self.credentials.lease(CredentialSlot::Soloist),
+            http: self.http.clone(),
+            notify,
+            audio_config: self.engine_config.clone(),
+            output_volume: self.soloist_output_volume.clone(),
+            prefs,
+        }));
+    }
+
+    async fn clear_soloist_cache(&mut self, account: &str) -> Option<u64> {
+        // Validate again after queueing. An account change must never
+        // redirect a confirmed clear or restart another listener's player.
+        if self.api.account()?.as_str() != account || self.soloist.as_ref()?.account != account {
+            return None;
+        }
+        let restart = self.soloist.as_ref()?.is_running();
+        if restart {
+            self.emit(Event::Soloist(crate::soloist::Update::Status(
+                crate::soloist::Status::Starting,
+            )));
+        }
+        self.stop_soloist().await;
+        let dirs = self.dirs.clone();
+        let id = account.to_owned();
+        // Serialize against the next start, even on a partial I/O failure.
+        let result =
+            tokio::task::spawn_blocking(move || crate::soloist::cache::clear(&dirs, &id)).await;
+        if restart
+            && self
+                .api
+                .account()
+                .is_some_and(|current| current.as_str() == account)
+        {
+            self.start_soloist(account.to_owned(), None, self.soloist_prefs);
+        }
+        match result {
+            Ok(Ok(bytes)) => Some(bytes),
+            error => {
+                log::warn!("Could not clear Soloist audio: {error:?}");
+                None
+            }
+        }
     }
 
     async fn stop_soloist(&mut self) {

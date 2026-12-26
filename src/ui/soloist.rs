@@ -824,7 +824,10 @@ const QUALITY: usize = 3;
 const NORMALIZE: usize = 4;
 const ACCESS: usize = 5;
 const TURN_OFF: usize = 6;
-const ROWS: usize = 7;
+const LIMIT: usize = 7;
+const CACHE: usize = 8;
+const USAGE: usize = 9;
+const ROWS: usize = 10;
 
 /// What the Settings section's rows say, for drawing and for searching.
 pub(super) fn rows(app: &App) -> [RowText<'static>; ROWS] {
@@ -881,6 +884,9 @@ pub(super) fn rows(app: &App) -> [RowText<'static>; ROWS] {
             ),
         )
         .when(enabled),
+        RowText::new(gettext(locale, "Soloist cache limit"), gettext(locale, "Soloist restarts to apply a change.")).when(enabled),
+        RowText::new(gettext(locale, "Cached audio"), gettext(locale, "Clear cache")).when(enabled),
+        RowText::new(gettext(locale, "Estimated data usage"), gettext(locale, "Based on bitrate and listening time, including cached playback. Actual network traffic and savings are unknown.")).when(enabled),
     ]
 }
 
@@ -979,6 +985,16 @@ pub(super) fn settings(
             app.actions.push(Action::SettingsChanged);
         }
     });
+    filtered_row(ui, &palette, needle, section, &rows[LIMIT], |ui| {
+        cache_picker(app, ui);
+    });
+    if rows[CACHE].matches(needle, section) {
+        cache_details(app, ui);
+    }
+    if rows[USAGE].matches(needle, section) {
+        filtered_note(ui, &palette, needle, section, &rows[USAGE]);
+        usage_details(app, ui);
+    }
     filtered_row(ui, &palette, needle, section, &rows[ACCESS], |ui| {
         super::settings::spotify_access_control(app, ui);
     });
@@ -1000,6 +1016,239 @@ pub(super) fn settings(
         }
         ui.add_space(10.0);
     }
+}
+
+const LIMITS: [u32; 8] = [512, 1024, 2048, 5120, 10240, 20480, 51200, 0];
+
+fn limit_label(locale: crate::i18n::Locale, mb: u32) -> String {
+    match mb {
+        0 => gettext(locale, "Unlimited").into_owned(),
+        _ if mb.is_multiple_of(1024) => format!("{} GB", mb / 1024),
+        _ => format!("{mb} MB"),
+    }
+}
+
+fn cache_picker(app: &mut App, ui: &mut egui::Ui) {
+    let current = app.settings.soloist_cache_mb;
+    let locale = app.locale;
+    let id = ui.make_persistent_id("soloist_custom_mb");
+    let mut custom = ui.data(|d| d.get_temp::<String>(id));
+    let title = gettext(locale, "Custom (MB)");
+    let selected = if custom.is_some() {
+        title.to_string()
+    } else {
+        limit_label(locale, current)
+    };
+    ui.with_layout(Layout::top_down(Align::Max), |ui| {
+        let picker = egui::ComboBox::from_id_salt("soloist_cache_mb")
+            .height(340.0)
+            .selected_text(&selected)
+            .width(160.0_f32.min(ui.available_width()))
+            .show_ui(ui, |ui| {
+                for mb in LIMITS {
+                    if ui
+                        .selectable_label(
+                            custom.is_none() && mb == current,
+                            limit_label(locale, mb),
+                        )
+                        .clicked()
+                    {
+                        custom = None;
+                        app.actions.push(Action::SoloistCacheLimit(mb));
+                    }
+                }
+                if ui
+                    .selectable_label(custom.is_some(), title.as_ref())
+                    .clicked()
+                {
+                    custom = Some(current.max(100).to_string());
+                }
+            });
+        picker.response.widget_info(|| {
+            egui::WidgetInfo::labeled(
+                egui::Role::ComboBox,
+                ui.is_enabled(),
+                gettext(locale, "Soloist cache limit").as_ref(),
+            )
+        });
+        if let Some(text) = &mut custom {
+            let mut done = false;
+            ui.horizontal_wrapped(|ui| {
+                let edit = ui.add(
+                    egui::TextEdit::singleline(text)
+                        .desired_width(80.0)
+                        .char_limit(10),
+                );
+                let mb = text.trim().parse::<u32>().ok().filter(|n| *n >= 100);
+                let apply = ui
+                    .add_enabled_ui(mb.is_some(), |ui| {
+                        theme::pill_button(ui, &app.palette, &gettext(locale, "Apply"), true)
+                    })
+                    .inner;
+                if let Some(mb) = mb
+                    && (apply.clicked()
+                        || (edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter))))
+                {
+                    app.actions.push(Action::SoloistCacheLimit(mb));
+                    done = true;
+                }
+            });
+            ui.small(gettext(locale, "Minimum 100 MB").as_ref());
+            if done {
+                custom = None;
+            }
+        }
+    });
+    ui.data_mut(|d| {
+        if let Some(text) = custom {
+            d.insert_temp(id, text);
+        } else {
+            d.remove::<String>(id);
+        }
+    });
+}
+
+fn cache_details(app: &mut App, ui: &mut egui::Ui) {
+    use crate::storage::Size;
+    let Some(account) = app.user_id().map(str::to_owned) else {
+        return;
+    };
+    let locale = app.locale;
+    let palette = app.palette;
+    let mb = app.settings.soloist_cache_mb;
+    if !app.clearing_soloist && !app.offline {
+        let id = account.clone();
+        app.soloist_cache.scan(&app.dirs, ui.ctx(), move |dirs| {
+            [crate::soloist::cache::measure(dirs, &id).into()]
+        });
+    }
+    let mut fraction = None;
+    let label = match app.soloist_cache.sizes[0] {
+        _ if app.clearing_soloist => gettext(locale, "Clearing cache…").into_owned(),
+        Size::Checking => gettext(locale, "Checking…").into_owned(),
+        Size::Unavailable => gettext(locale, "Cache size unavailable").into_owned(),
+        Size::Bytes(bytes) => {
+            let used = if bytes >= 1 << 30 {
+                format!("{:.2} GB", bytes as f64 / (1u64 << 30) as f64)
+            } else {
+                format!("{:.1} MB", bytes as f64 / (1u64 << 20) as f64)
+            };
+            let capacity = limit_label(locale, mb);
+            if mb == 0 {
+                format!("{used} / {capacity}")
+            } else {
+                let ratio = bytes as f64 / (f64::from(mb) * 1_048_576.0);
+                fraction = Some(ratio.min(1.0) as f32);
+                format!("{used} / {capacity} ({:.1}%)", ratio * 100.0)
+            }
+        }
+    };
+    super::widgets::setting_row(
+        ui,
+        &palette,
+        &gettext(locale, "Cached audio"),
+        &label,
+        |ui| {
+            ui.add_enabled_ui(
+                !app.clearing_soloist && matches!(app.soloist_cache.sizes[0], Size::Bytes(1..)),
+                |ui| {
+                    if confirm(
+                        ui,
+                        app,
+                        &account,
+                        "clear",
+                        &gettext(locale, "Clear cache"),
+                        &gettext(
+                            locale,
+                            "Clear this account's audio cache and restart Soloist?",
+                        ),
+                    ) {
+                        app.actions.push(Action::ClearSoloistCache(account.clone()));
+                    }
+                },
+            );
+        },
+    );
+    if fraction.is_some() || app.clearing_soloist {
+        progress_bar(ui, &palette, fraction, &label);
+        ui.add_space(12.0);
+    }
+}
+
+fn usage_details(app: &mut App, ui: &mut egui::Ui) {
+    let locale = app.locale;
+    let Some(account) = app.user_id().map(str::to_owned) else {
+        return;
+    };
+    if app.soloist_usage.unavailable {
+        ui.label(gettext(locale, "Could not read local statistics.").as_ref());
+        return;
+    }
+    let labels = [
+        gettext(locale, "This session"),
+        gettext(locale, "Today"),
+        gettext(locale, "Last 7 days"),
+        gettext(locale, "This month"),
+        gettext(locale, "Total"),
+    ];
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing.x = 18.0;
+        for (caption, bytes) in labels.into_iter().zip(app.soloist_usage.periods()) {
+            ui.vertical(|ui| {
+                ui.label(
+                    egui::RichText::new(caption.as_ref())
+                        .font(theme::regular(13.0))
+                        .color(app.palette.secondary),
+                );
+                ui.strong(crate::storage::format_bytes(bytes));
+            });
+        }
+    });
+    ui.add_space(8.0);
+    if confirm(
+        ui,
+        app,
+        &account,
+        "reset",
+        &gettext(locale, "Reset statistics"),
+        &gettext(locale, "Reset all usage estimates for this account?"),
+    ) {
+        app.actions.push(Action::ResetSoloistUsage(account));
+    }
+    ui.add_space(14.0);
+}
+
+fn confirm(
+    ui: &mut egui::Ui,
+    app: &App,
+    account: &str,
+    kind: &str,
+    button: &str,
+    question: &str,
+) -> bool {
+    let id = ui.make_persistent_id((kind, account));
+    let mut pending = ui.data(|d| d.get_temp::<bool>(id)).unwrap_or(false);
+    let mut confirmed = false;
+    if pending {
+        ui.vertical(|ui| {
+            ui.label(question);
+            ui.horizontal_wrapped(|ui| {
+                confirmed =
+                    theme::pill_button(ui, &app.palette, &gettext(app.locale, "Confirm"), true)
+                        .clicked();
+                if theme::pill_button(ui, &app.palette, &gettext(app.locale, "Cancel"), false)
+                    .clicked()
+                    || confirmed
+                {
+                    pending = false;
+                }
+            });
+        });
+    } else if theme::pill_button(ui, &app.palette, button, false).clicked() {
+        pending = true;
+    }
+    ui.data_mut(|d| d.insert_temp(id, pending));
+    confirmed
 }
 
 fn quality_picker(app: &mut App, ui: &mut egui::Ui) {

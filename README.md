@@ -58,6 +58,11 @@ The Mac route keeps Soloist at full volume after redirecting its output,
 then applies Spotifast’s volume after the visualizers, including mute. Phone
 volume changes adjust that output level; Spotify’s indicator returns to 100%.
 Windows visuals keep their level as Soloist’s volume falls and stop only when it is muted.
+In this fork, **Settings → Spotify Soloist** lets you set the cache limit,
+check its size, clear the current account's cached audio and see local
+data estimates. Estimates include cached playback and cannot show actual
+network traffic or savings. See [cache and usage](docs/_reference/settings-and-files.md#spotify-soloist).
+
 When enabled, Soloist appears as **This computer**; settings show the controls
 that apply to it. Turning it off restores the built-in player's preferences.
 While Soloist starts and its account is verified, the Spotify loading screen shows

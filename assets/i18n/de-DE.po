@@ -4472,3 +4472,96 @@ msgstr ""
 
 #~ msgid "min"
 #~ msgstr "Min."
+
+#: src/ui/soloist.rs
+msgid "Cache size unavailable"
+msgstr "Cachegröße nicht verfügbar"
+
+#: src/ui/soloist.rs
+msgid "This month"
+msgstr "Dieser Monat"
+
+#: src/ui/soloist.rs
+msgid "Last 7 days"
+msgstr "Letzte 7 Tage"
+
+#: src/ui/soloist.rs
+msgid "This session"
+msgstr "Diese Sitzung"
+
+#: src/ui/soloist.rs
+msgid "Unlimited"
+msgstr "Unbegrenzt"
+
+#: src/ui/soloist.rs
+msgid "Could not read local statistics."
+msgstr "Lokale Statistiken konnten nicht gelesen werden."
+
+#: src/ui/soloist.rs
+msgid "Minimum 100 MB"
+msgstr "Mindestens 100 MB"
+
+#: src/app.rs
+#, rust-format
+msgid "Freed {size} from the Soloist cache."
+msgstr "{size} im Soloist-Cache freigegeben."
+
+#: src/ui/soloist.rs
+msgid "Custom (MB)"
+msgstr "Eigene Größe (MB)"
+
+#: src/ui/soloist.rs
+msgid "Reset all usage estimates for this account?"
+msgstr "Alle Verbrauchsschätzungen für dieses Konto zurücksetzen?"
+
+#: src/ui/soloist.rs
+msgid "Apply"
+msgstr "Anwenden"
+
+#: src/ui/soloist.rs
+msgid "Clearing cache…"
+msgstr "Cache wird geleert…"
+
+#: src/ui/soloist.rs
+msgid "Clear cache"
+msgstr "Cache leeren"
+
+#: src/ui/soloist.rs
+msgid "Confirm"
+msgstr "Bestätigen"
+
+#: src/ui/soloist.rs
+msgid "Clear this account's audio cache and restart Soloist?"
+msgstr "Audiocache dieses Kontos leeren und Soloist neu starten?"
+
+#: src/ui/soloist.rs
+msgid "Reset statistics"
+msgstr "Statistik zurücksetzen"
+
+#: src/ui/soloist.rs
+msgid "Cached audio"
+msgstr "Audio im Cache"
+
+#: src/ui/soloist.rs
+msgid "Total"
+msgstr "Gesamt"
+
+#: src/app.rs
+msgid "Could not clear Soloist audio. Check folder access and try again."
+msgstr "Soloist-Audiocache konnte nicht geleert werden. Ordnerzugriff prüfen und erneut versuchen."
+
+#: src/ui/soloist.rs
+msgid "Today"
+msgstr "Heute"
+
+#: src/ui/soloist.rs
+msgid "Based on bitrate and listening time, including cached playback. Actual network traffic and savings are unknown."
+msgstr "Aus Bitrate und Hörzeit geschätzt, einschließlich Wiedergabe aus dem Cache. Tatsächlicher Datenverkehr und Einsparungen sind unbekannt."
+
+#: src/ui/soloist.rs
+msgid "Soloist cache limit"
+msgstr "Soloist-Cachelimit"
+
+#: src/ui/soloist.rs
+msgid "Estimated data usage"
+msgstr "Geschätzter Datenverbrauch"

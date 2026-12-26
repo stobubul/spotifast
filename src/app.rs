@@ -807,6 +807,9 @@ pub struct App {
     pub soloist_audio: bool,
     pub soloist_streams: Vec<crate::soloist::quality::Stream>,
     pub soloist_prefs_changed: Option<Instant>,
+    pub(crate) soloist_cache: crate::storage::Usage<1>,
+    pub(crate) clearing_soloist: bool,
+    pub(crate) soloist_usage: crate::soloist::usage::Usage,
     pub soloist_onboarding: crate::settings::SoloistOnboarding,
     pub soloist_key: String,
     pub soloist_device_id: Option<String>,
@@ -1565,6 +1568,7 @@ impl App {
         // The legacy password file has no endpoint of its own. Keep the old
         // settings beside it until migration binds that password in the store.
         settings.proxy_password_legacy |= dirs.proxy_secret_file().try_exists().unwrap_or(true);
+        let soloist_usage = crate::soloist::usage::Usage::load(&dirs);
         let plays = crate::history::History::load(&dirs.history_file());
         let tap = crate::vis::AudioTap::new();
         let eq = crate::eq::shared();
@@ -1725,6 +1729,9 @@ impl App {
             soloist_audio: false,
             soloist_streams: Vec::new(),
             soloist_prefs_changed: None,
+            soloist_cache: Default::default(),
+            clearing_soloist: false,
+            soloist_usage,
             soloist_onboarding,
             soloist_key: String::new(),
             soloist_device_id: None,
@@ -2531,6 +2538,7 @@ impl App {
         crate::soloist::quality::Prefs {
             quality: self.settings.soloist_quality,
             normalize: self.settings.soloist_normalize,
+            cache_mb: self.settings.soloist_cache_mb,
         }
     }
 
@@ -3609,6 +3617,24 @@ impl App {
                 continue;
             }
             match event {
+                Event::SoloistCacheCleared(account, result) => {
+                    self.clearing_soloist = false;
+                    self.soloist_cache.invalidate();
+                    if self.user_id() == Some(account.as_str()) {
+                        let message = match result {
+                            Some(bytes) => {
+                                gettext(self.locale, "Freed {size} from the Soloist cache.")
+                                    .replace("{size}", &crate::storage::format_bytes(bytes))
+                            }
+                            None => gettext(
+                                self.locale,
+                                "Could not clear Soloist audio. Check folder access and try again.",
+                            )
+                            .into_owned(),
+                        };
+                        self.toast(message);
+                    }
+                }
                 Event::AudioCacheCleared(result) => {
                     self.clearing_audio_cache = false;
                     self.storage_usage.invalidate();
@@ -5492,7 +5518,37 @@ impl App {
         }
     }
 
+    fn track_soloist_usage(&mut self, ctx: &egui::Context) {
+        if self.offline {
+            return;
+        }
+        let mut rate = 0;
+        if self.settings.soloist_enabled
+            && self.own_soloist_plays()
+            && let Some(item) = self.remote.as_ref().and_then(|r| r.state.item.as_ref())
+            && let Some(stream) = self.soloist_stream(item.uri())
+        {
+            rate = if stream.average_bitrate != 0 {
+                stream.average_bitrate
+            } else {
+                stream.bitrate
+            };
+        }
+        let id = self.user.as_ref().map(|user| user.id.as_str());
+        if self.soloist_usage.changed(id) {
+            self.soloist_cache.invalidate();
+        }
+        self.soloist_usage.sample(id, rate, Instant::now());
+        if rate != 0 || self.soloist_usage.due() {
+            ctx.request_repaint_after(Duration::from_secs(1));
+        }
+        if self.soloist_usage.due() || rate == 0 {
+            self.soloist_usage.save(&self.dirs, &self.files);
+        }
+    }
+
     fn tick(&mut self, ctx: &egui::Context) {
+        self.track_soloist_usage(ctx);
         self.tick_sleep_timer(Instant::now());
         self.poll_custom_themes(ctx);
         self.retry_soloist_when_due(ctx);
@@ -17086,6 +17142,31 @@ impl App {
                     prefs: self.soloist_prefs(),
                 });
             }
+            Action::SoloistCacheLimit(mb) => {
+                let mb = crate::soloist::cache::limit(mb);
+                if mb != self.settings.soloist_cache_mb {
+                    self.settings.soloist_cache_mb = mb;
+                    self.soloist_prefs_changed = Some(Instant::now());
+                    self.mark_settings_dirty();
+                }
+            }
+            Action::ClearSoloistCache(account) => {
+                if !self.offline
+                    && !self.clearing_soloist
+                    && self.settings.soloist_enabled
+                    && self.user_id() == Some(account.as_str())
+                {
+                    self.clearing_soloist = true;
+                    self.soloist_streams.clear();
+                    self.backend.send(Command::ClearSoloistCache(account));
+                }
+            }
+            Action::ResetSoloistUsage(account) => {
+                if !self.offline && self.user_id() == Some(account.as_str()) {
+                    self.soloist_usage.reset(&account);
+                    self.soloist_usage.save(&self.dirs, &self.files);
+                }
+            }
             Action::RetrySoloist => {
                 // Stops whatever is left first: a player that is only slow
                 // still runs, and starting it again would change nothing.
@@ -18567,6 +18648,9 @@ impl App {
 
     /// Persist state when a window closes (to the tray or for good).
     pub fn save_state(&mut self) {
+        if !self.offline {
+            self.soloist_usage.save(&self.dirs, &self.files);
+        }
         self.save_settings();
         self.save_session();
     }
@@ -32930,6 +33014,72 @@ mod tests {
             assert_eq!(app.selected_device.is_some(), id == "speaker");
             assert_eq!(app.remote_poll_seq, seq + u64::from(id == "soloist"));
         }
+    }
+
+    #[test]
+    fn soloist_limit_is_local_and_clear_rechecks_the_account() {
+        let (ctx, mut app) = listening_on_soloist("soloist-cache-account");
+        let built_in = app.settings.audio_cache_mb;
+        app.apply(Action::SoloistCacheLimit(10240), &ctx);
+        assert_eq!(app.soloist_prefs().cache_mb, 10240);
+        assert!(app.soloist_prefs_changed.is_some());
+        assert_eq!(app.settings.audio_cache_mb, built_in);
+        app.apply(Action::ClearSoloistCache("other".into()), &ctx);
+        assert!(!app.clearing_soloist);
+        app.backend.shutdown();
+    }
+
+    #[test]
+    fn estimates_follow_only_the_local_soloist_and_persist_without_session_data() {
+        let (ctx, mut app) = listening_on_soloist("soloist-usage");
+        app.selected_device = Some("own".into());
+        app.soloist_streams.push(crate::soloist::quality::Stream {
+            uri: "spotify:track:a".into(),
+            bitrate: 128000,
+            average_bitrate: 320000,
+            ..Default::default()
+        });
+        for (device, playing, uri, counted) in [
+            ("phone", true, "spotify:track:a", false),
+            ("own", false, "spotify:track:a", false),
+            ("own", true, "spotify:track:b", false),
+            ("own", true, "spotify:track:a", true),
+        ] {
+            app.remote = Some(RemoteSnapshot {
+                state: PlaybackState {
+                    device: Some(Device {
+                        id: Some(device.into()),
+                        ..Default::default()
+                    }),
+                    item: Some(PlayableItem::Track(Track {
+                        uri: uri.into(),
+                        ..Default::default()
+                    })),
+                    is_playing: playing,
+                    ..Default::default()
+                },
+                received_at: Instant::now(),
+            });
+            app.soloist_usage.sample(
+                Some("listener"),
+                320000,
+                Instant::now() - Duration::from_secs(2),
+            );
+            app.track_soloist_usage(&ctx);
+            assert_eq!(app.soloist_usage.periods()[0] >= 80000, counted);
+        }
+        app.save_state();
+        assert!(app.flush_files());
+        let mut loaded = crate::soloist::usage::Usage::load(&app.dirs);
+        loaded.sample(Some("listener"), 0, Instant::now());
+        assert_eq!(loaded.periods()[0], 0);
+        assert_eq!(loaded.periods()[4], app.soloist_usage.periods()[4]);
+        app.apply(Action::ResetSoloistUsage("listener".into()), &ctx);
+        assert!(app.flush_files());
+        let mut reset = crate::soloist::usage::Usage::load(&app.dirs);
+        reset.sample(Some("listener"), 0, Instant::now());
+        assert_eq!(reset.periods(), [0; 5]);
+        app.backend.shutdown();
     }
 
     /// A new Soloist preference restarts it, and the restart must not pull

@@ -4364,3 +4364,96 @@ msgstr ""
 
 #~ msgid "min"
 #~ msgstr "분"
+
+#: src/ui/soloist.rs
+msgid "Cache size unavailable"
+msgstr "캐시 크기를 확인할 수 없음"
+
+#: src/ui/soloist.rs
+msgid "This month"
+msgstr "이번 달"
+
+#: src/ui/soloist.rs
+msgid "Last 7 days"
+msgstr "지난 7일"
+
+#: src/ui/soloist.rs
+msgid "This session"
+msgstr "현재 세션"
+
+#: src/ui/soloist.rs
+msgid "Unlimited"
+msgstr "무제한"
+
+#: src/ui/soloist.rs
+msgid "Could not read local statistics."
+msgstr "로컬 통계를 읽을 수 없습니다."
+
+#: src/ui/soloist.rs
+msgid "Minimum 100 MB"
+msgstr "최소 100 MB"
+
+#: src/app.rs
+#, rust-format
+msgid "Freed {size} from the Soloist cache."
+msgstr "Soloist 캐시에서 {size} 공간을 확보했습니다."
+
+#: src/ui/soloist.rs
+msgid "Custom (MB)"
+msgstr "직접 입력(MB)"
+
+#: src/ui/soloist.rs
+msgid "Reset all usage estimates for this account?"
+msgstr "이 계정의 모든 예상 사용량을 초기화할까요?"
+
+#: src/ui/soloist.rs
+msgid "Apply"
+msgstr "적용"
+
+#: src/ui/soloist.rs
+msgid "Clearing cache…"
+msgstr "캐시 삭제 중…"
+
+#: src/ui/soloist.rs
+msgid "Clear cache"
+msgstr "캐시 삭제"
+
+#: src/ui/soloist.rs
+msgid "Confirm"
+msgstr "확인"
+
+#: src/ui/soloist.rs
+msgid "Clear this account's audio cache and restart Soloist?"
+msgstr "이 계정의 오디오 캐시를 삭제하고 Soloist를 다시 시작할까요?"
+
+#: src/ui/soloist.rs
+msgid "Reset statistics"
+msgstr "통계 초기화"
+
+#: src/ui/soloist.rs
+msgid "Cached audio"
+msgstr "캐시된 오디오"
+
+#: src/ui/soloist.rs
+msgid "Total"
+msgstr "합계"
+
+#: src/app.rs
+msgid "Could not clear Soloist audio. Check folder access and try again."
+msgstr "Soloist 오디오를 삭제할 수 없습니다. 폴더 접근 권한을 확인하고 다시 시도하세요."
+
+#: src/ui/soloist.rs
+msgid "Today"
+msgstr "오늘"
+
+#: src/ui/soloist.rs
+msgid "Based on bitrate and listening time, including cached playback. Actual network traffic and savings are unknown."
+msgstr "캐시 재생을 포함한 청취 시간과 비트 전송률을 기준으로 추정합니다. 실제 네트워크 사용량과 절약량은 알 수 없습니다."
+
+#: src/ui/soloist.rs
+msgid "Soloist cache limit"
+msgstr "Soloist 캐시 한도"
+
+#: src/ui/soloist.rs
+msgid "Estimated data usage"
+msgstr "예상 데이터 사용량"
