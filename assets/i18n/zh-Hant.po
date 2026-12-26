@@ -4279,3 +4279,96 @@ msgstr ""
 
 #~ msgid "min"
 #~ msgstr "分鐘"
+
+#: src/ui/soloist.rs
+msgid "Cache size unavailable"
+msgstr "無法取得快取大小"
+
+#: src/ui/soloist.rs
+msgid "This month"
+msgstr "本月"
+
+#: src/ui/soloist.rs
+msgid "Last 7 days"
+msgstr "過去 7 天"
+
+#: src/ui/soloist.rs
+msgid "This session"
+msgstr "本次工作階段"
+
+#: src/ui/soloist.rs
+msgid "Unlimited"
+msgstr "無限制"
+
+#: src/ui/soloist.rs
+msgid "Could not read local statistics."
+msgstr "無法讀取本機統計資料。"
+
+#: src/ui/soloist.rs
+msgid "Minimum 100 MB"
+msgstr "至少 100 MB"
+
+#: src/app.rs
+#, rust-format
+msgid "Freed {size} from the Soloist cache."
+msgstr "已從 Soloist 快取釋出 {size}。"
+
+#: src/ui/soloist.rs
+msgid "Custom (MB)"
+msgstr "自訂 (MB)"
+
+#: src/ui/soloist.rs
+msgid "Reset all usage estimates for this account?"
+msgstr "重設此帳號的所有用量估計值嗎？"
+
+#: src/ui/soloist.rs
+msgid "Apply"
+msgstr "套用"
+
+#: src/ui/soloist.rs
+msgid "Clearing cache…"
+msgstr "正在清除快取…"
+
+#: src/ui/soloist.rs
+msgid "Clear cache"
+msgstr "清除快取"
+
+#: src/ui/soloist.rs
+msgid "Confirm"
+msgstr "確認"
+
+#: src/ui/soloist.rs
+msgid "Clear this account's audio cache and restart Soloist?"
+msgstr "清除此帳號的音訊快取並重新啟動 Soloist 嗎？"
+
+#: src/ui/soloist.rs
+msgid "Reset statistics"
+msgstr "重設統計資料"
+
+#: src/ui/soloist.rs
+msgid "Cached audio"
+msgstr "已快取的音訊"
+
+#: src/ui/soloist.rs
+msgid "Total"
+msgstr "總計"
+
+#: src/app.rs
+msgid "Could not clear Soloist audio. Check folder access and try again."
+msgstr "無法清除 Soloist 音訊。請檢查資料夾存取權限並再試一次。"
+
+#: src/ui/soloist.rs
+msgid "Today"
+msgstr "今天"
+
+#: src/ui/soloist.rs
+msgid "Based on bitrate and listening time, including cached playback. Actual network traffic and savings are unknown."
+msgstr "依據位元速率和聆聽時間估算，包含從快取播放的時間。實際網路流量及節省量不明。"
+
+#: src/ui/soloist.rs
+msgid "Soloist cache limit"
+msgstr "Soloist 快取上限"
+
+#: src/ui/soloist.rs
+msgid "Estimated data usage"
+msgstr "預估資料用量"

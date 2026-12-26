@@ -8,6 +8,7 @@ pub const LEVELS: [u8; 4] = [2, 3, 4, 5];
 pub struct Prefs {
     pub quality: Option<u8>,
     pub normalize: bool,
+    pub cache_mb: u32,
 }
 
 impl Default for Prefs {
@@ -15,6 +16,7 @@ impl Default for Prefs {
         Self {
             quality: None,
             normalize: true,
+            cache_mb: super::cache::DEFAULT_MB,
         }
     }
 }
@@ -330,6 +332,7 @@ mod tests {
         let lossless = Prefs {
             quality: Some(5),
             normalize: false,
+            ..Prefs::default()
         };
         let written = with_prefs(text, &lossless);
         assert!(written.starts_with("app.locale=\"en\"\naudio.gapless_migrated_to_ps=true\n"));
@@ -346,7 +349,11 @@ mod tests {
     fn a_changed_choice_is_stored_with_spotify_once() {
         let data = std::env::temp_dir().join(format!("soloist-device-{}", rand::random::<u64>()));
         std::fs::create_dir_all(&data).unwrap();
-        let prefs = |quality, normalize| Prefs { quality, normalize };
+        let prefs = |quality, normalize| Prefs {
+            quality,
+            normalize,
+            ..Prefs::default()
+        };
         let fields = |device: &str, wanted: Prefs| {
             DeviceSettings::changed(&data, device, &wanted).map(|change| {
                 let request = change.request();

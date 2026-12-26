@@ -268,6 +268,9 @@ pub struct Settings {
     pub soloist_quality: Option<u8>,
     /// Let Soloist normalize the volume of each song.
     pub soloist_normalize: bool,
+    /// Soloist's own playback cache limit in MB. Zero means unlimited.
+    #[serde(deserialize_with = "crate::soloist::cache::deserialize_limit")]
+    pub soloist_cache_mb: u32,
     /// The Spotify Connect name other devices see.
     pub device_name: String,
     /// 96, 160, or 320 kbps.
@@ -506,6 +509,7 @@ impl Default for Settings {
             soloist_enabled: false,
             soloist_quality: None,
             soloist_normalize: true,
+            soloist_cache_mb: crate::soloist::cache::DEFAULT_MB,
             device_name: "Spotifast".to_string(),
             bitrate: 320,
             normalisation: false,

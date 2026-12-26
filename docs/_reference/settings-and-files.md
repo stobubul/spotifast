@@ -763,6 +763,34 @@ existing user files are preserved. Selecting Dark or Light is sufficient to stop
 
 ## Spotify Soloist
 
+**Soloist cache limit** sets `soloist_cache_mb` in `settings.json`. Existing
+profiles start at 512 MB. Choose 1, 2, 5, 10, 20 or 50 GB, type a custom
+size of at least 100 MB, or choose Unlimited (0). Changing the limit restarts
+Soloist. Spotifast passes it as `--cache-size` and uses 1,024 MB per GB
+for this display. While visible, the meter checks file sizes every five
+seconds. Unlimited shows the size without a percentage.
+
+**Clear cache** asks for confirmation, stops the managed player, removes
+only recognized audio files in this account's `cache/cache/<bucket>/` and
+restarts the player if it was running. It reports file lengths removed.
+Unknown layouts are left alone. The built-in player's cache, sign-in,
+pairing, key and settings stay in place.
+
+**Estimated data usage** uses the stream's average bitrate (otherwise its
+reported bitrate) and time playing on this computer's Soloist. It counts
+cached playback too, skips intervals without a known bitrate and excludes
+prefetch, artwork and protocol overhead. The
+[local API](https://developer.spotify.com/personal/documentation/soloist/reference/websocket-api)
+reports neither transferred bytes nor cache hits. These figures cannot
+tell you how much of a network quota remains or what the cache saved.
+
+The session starts at app launch. Today, the last seven dates including
+today, and this calendar month use local time. The state file
+`soloist-usage.json` stores up to 31 daily byte totals and a lifetime count
+per hashed account, without song IDs. It stays local across restarts.
+**Reset statistics** clears this account's counters after confirmation.
+
+
 **Settings → Spotify Soloist** offers the optional Spotify player. The
 `soloist_enabled` preference defaults to false. `soloist_quality` is `null` for
 Spotify's default, or 2, 3, 4 or 5 for Normal, High, Very high or Lossless;
@@ -771,7 +799,7 @@ preference files before each start. Its personal key lives in the
 system credential store, never in settings. Under the state directory,
 `soloist/builds/` holds downloaded executables, license notices and build
 records; `soloist/accounts/` holds private, account-scoped pairing state and a
-bounded audio cache. `soloist/instance-id` holds a random installation identity
+separate audio cache. `soloist/instance-id` holds a random installation identity
 so computers with the same account and directory layout get distinct player
 names. Turning Soloist off keeps these for next time. Sign-out
 deletes its key and pairing state. See [Soloist setup](/soloist/) for platform

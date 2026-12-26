@@ -196,10 +196,12 @@ bitrate. Hovering it lists the bitrate, the quality tier, the decoded
 and output formats and whether normalization is on. It appears only while
 Soloist on this computer plays.
 
-Its
-[startup options](https://developer.spotify.com/documentation/soloist/reference/command-line)
-include a cache-size limit and a PipeWire output on Linux; Spotifast does not
-yet expose those as Soloist preferences.
+**Settings → Spotify Soloist** controls the
+[cache limit](https://developer.spotify.com/personal/documentation/soloist/reference/command-line)
+and shows [cached audio and usage estimates](/settings-and-files/#spotify-soloist).
+A larger cache may reduce repeated downloads. Soloist controls eviction
+and still requires a connection. The PipeWire output option on Linux is
+not exposed as a Soloist preference.
 
 Library browsing, search and playlist management keep using Spotifast's
 existing Spotify connections. Soloist's loopback API handles basic playback

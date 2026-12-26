@@ -4447,3 +4447,96 @@ msgstr ""
 
 #~ msgid "min"
 #~ msgstr "min"
+
+#: src/ui/soloist.rs
+msgid "Cache size unavailable"
+msgstr "Cachegrootte niet beschikbaar"
+
+#: src/ui/soloist.rs
+msgid "This month"
+msgstr "Deze maand"
+
+#: src/ui/soloist.rs
+msgid "Last 7 days"
+msgstr "Afgelopen 7 dagen"
+
+#: src/ui/soloist.rs
+msgid "This session"
+msgstr "Deze sessie"
+
+#: src/ui/soloist.rs
+msgid "Unlimited"
+msgstr "Onbeperkt"
+
+#: src/ui/soloist.rs
+msgid "Could not read local statistics."
+msgstr "Lokale statistieken konden niet worden gelezen."
+
+#: src/ui/soloist.rs
+msgid "Minimum 100 MB"
+msgstr "Minimaal 100 MB"
+
+#: src/app.rs
+#, rust-format
+msgid "Freed {size} from the Soloist cache."
+msgstr "{size} vrijgemaakt in de cache van Soloist."
+
+#: src/ui/soloist.rs
+msgid "Custom (MB)"
+msgstr "Aangepast (MB)"
+
+#: src/ui/soloist.rs
+msgid "Reset all usage estimates for this account?"
+msgstr "Alle verbruiksschattingen voor dit account wissen?"
+
+#: src/ui/soloist.rs
+msgid "Apply"
+msgstr "Toepassen"
+
+#: src/ui/soloist.rs
+msgid "Clearing cache…"
+msgstr "Cache wordt gewist…"
+
+#: src/ui/soloist.rs
+msgid "Clear cache"
+msgstr "Cache wissen"
+
+#: src/ui/soloist.rs
+msgid "Confirm"
+msgstr "Bevestigen"
+
+#: src/ui/soloist.rs
+msgid "Clear this account's audio cache and restart Soloist?"
+msgstr "De audiocache van dit account wissen en Soloist opnieuw starten?"
+
+#: src/ui/soloist.rs
+msgid "Reset statistics"
+msgstr "Statistieken wissen"
+
+#: src/ui/soloist.rs
+msgid "Cached audio"
+msgstr "Audio in cache"
+
+#: src/ui/soloist.rs
+msgid "Total"
+msgstr "Totaal"
+
+#: src/app.rs
+msgid "Could not clear Soloist audio. Check folder access and try again."
+msgstr "Kan de audiocache van Soloist niet wissen. Controleer de toegang tot de map en probeer het opnieuw."
+
+#: src/ui/soloist.rs
+msgid "Today"
+msgstr "Vandaag"
+
+#: src/ui/soloist.rs
+msgid "Based on bitrate and listening time, including cached playback. Actual network traffic and savings are unknown."
+msgstr "Gebaseerd op bitrate en luistertijd, inclusief afspelen uit de cache. Het werkelijke netwerkverkeer en de besparing zijn onbekend."
+
+#: src/ui/soloist.rs
+msgid "Soloist cache limit"
+msgstr "Cachelimiet van Soloist"
+
+#: src/ui/soloist.rs
+msgid "Estimated data usage"
+msgstr "Geschat dataverbruik"

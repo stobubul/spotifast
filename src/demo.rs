@@ -1231,6 +1231,11 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                 };
                 app.friends = Loadable::Loaded(Vec::new());
             }
+            "soloist-cache" => {
+                app.winamp.demo_settings_filter = Some("Spotify Soloist".into());
+                app.settings.soloist_cache_mb = 10240;
+                app.soloist_cache.sizes = [crate::storage::Size::Bytes(3_672_722_639)];
+            }
             "soloist-audio" => {
                 app.soloist_audio = true;
                 app.settings.player_bar_vis = crate::settings::PlayerBarVis::Spectrum;
@@ -5110,6 +5115,29 @@ mod tests {
             crate::backend::LocalPlayback::Failed("Test connection failure".into());
         let text = settings_text(&ctx, &mut app, "connection failure");
         assert!(text.iter().any(|text| text == "Status: Unavailable"));
+        app.backend.shutdown();
+    }
+
+    #[test]
+    fn soloist_cache_and_usage_are_searchable_only_when_enabled() {
+        let (ctx, mut app) = accessible_app("soloist-cache");
+        for enabled in [false, true] {
+            app.settings.soloist_enabled = enabled;
+            app.soloist_cache.sizes = [crate::storage::Size::Bytes(123)];
+            for (query, name) in [
+                ("cache limit", "Soloist cache limit"),
+                ("cached audio", "Clear cache"),
+                ("estimated data", "Estimated data usage"),
+                ("estimated data", "Reset statistics"),
+            ] {
+                let labels = settings_text(&ctx, &mut app, query);
+                assert_eq!(
+                    labels.iter().any(|s| s == name),
+                    enabled,
+                    "{name}: {labels:?}"
+                );
+            }
+        }
         app.backend.shutdown();
     }
 

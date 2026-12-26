@@ -4381,3 +4381,96 @@ msgstr ""
 "atau mesin virtual ini tidak menyediakannya. Pasang driver grafis, atau "
 "aktifkan akselerasi GPU untuk mesin virtual. Buka {url} untuk membaca lebih "
 "lanjut?"
+
+#: src/ui/soloist.rs
+msgid "Cache size unavailable"
+msgstr "Ukuran cache tidak tersedia"
+
+#: src/ui/soloist.rs
+msgid "This month"
+msgstr "Bulan ini"
+
+#: src/ui/soloist.rs
+msgid "Last 7 days"
+msgstr "7 hari terakhir"
+
+#: src/ui/soloist.rs
+msgid "This session"
+msgstr "Sesi ini"
+
+#: src/ui/soloist.rs
+msgid "Unlimited"
+msgstr "Tanpa batas"
+
+#: src/ui/soloist.rs
+msgid "Could not read local statistics."
+msgstr "Statistik lokal tidak dapat dibaca."
+
+#: src/ui/soloist.rs
+msgid "Minimum 100 MB"
+msgstr "Minimal 100 MB"
+
+#: src/app.rs
+#, rust-format
+msgid "Freed {size} from the Soloist cache."
+msgstr "Ruang sebesar {size} dibebaskan dari cache Soloist."
+
+#: src/ui/soloist.rs
+msgid "Custom (MB)"
+msgstr "Khusus (MB)"
+
+#: src/ui/soloist.rs
+msgid "Reset all usage estimates for this account?"
+msgstr "Atur ulang semua estimasi penggunaan untuk akun ini?"
+
+#: src/ui/soloist.rs
+msgid "Apply"
+msgstr "Terapkan"
+
+#: src/ui/soloist.rs
+msgid "Clearing cache…"
+msgstr "Menghapus cache…"
+
+#: src/ui/soloist.rs
+msgid "Clear cache"
+msgstr "Hapus cache"
+
+#: src/ui/soloist.rs
+msgid "Confirm"
+msgstr "Konfirmasi"
+
+#: src/ui/soloist.rs
+msgid "Clear this account's audio cache and restart Soloist?"
+msgstr "Hapus cache audio akun ini dan mulai ulang Soloist?"
+
+#: src/ui/soloist.rs
+msgid "Reset statistics"
+msgstr "Atur ulang statistik"
+
+#: src/ui/soloist.rs
+msgid "Cached audio"
+msgstr "Audio dalam cache"
+
+#: src/ui/soloist.rs
+msgid "Total"
+msgstr "Total"
+
+#: src/app.rs
+msgid "Could not clear Soloist audio. Check folder access and try again."
+msgstr "Audio Soloist tidak dapat dihapus. Periksa akses folder dan coba lagi."
+
+#: src/ui/soloist.rs
+msgid "Today"
+msgstr "Hari ini"
+
+#: src/ui/soloist.rs
+msgid "Based on bitrate and listening time, including cached playback. Actual network traffic and savings are unknown."
+msgstr "Berdasarkan laju bit dan durasi mendengarkan, termasuk pemutaran dari cache. Lalu lintas jaringan aktual dan penghematan tidak diketahui."
+
+#: src/ui/soloist.rs
+msgid "Soloist cache limit"
+msgstr "Batas cache Soloist"
+
+#: src/ui/soloist.rs
+msgid "Estimated data usage"
+msgstr "Estimasi penggunaan data"
